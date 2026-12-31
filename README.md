@@ -13,7 +13,11 @@ A university-oriented, Persian-language redesign of the original Unity Angry Bir
 
 ## Open in Unity
 
-The upstream project was authored with Unity 2018.4.13c1. Open the project with Unity 2022 using the normal project-upgrade flow, allow the asset import to finish, then open `Assets/Scenes/MainMenu.unity` and press Play. The project has not been executed in the Unity Editor as part of this repository update, so check the Console after Unity completes its first import.
+The upstream project was authored with Unity 2018.4.13c1. This repository is now configured for **Unity 2022.1.22f1**. Open the project with that exact editor version, allow Unity to upgrade and reimport the project, then open `Assets/Scenes/MainMenu.unity`. The original gameplay physics and assets are retained; please verify the Console and test slingshot, bird abilities, collisions, pause, progression and all eight stages on the target machine.
+
+## Compatibility and first launch
+
+The project uses the legacy Input Manager and UGUI. The legacy Input Manager remains enabled in Project Settings so the original mouse-drag slingshot and the generated UI continue to work. Unity regenerates the `Library`, IDE project and cache files locally; they are not part of the deliverable source.
 
 ## Credits and licensing
 

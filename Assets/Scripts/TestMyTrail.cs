@@ -14,6 +14,7 @@ public class TestMyTrail : MonoBehaviour
 
     void LateUpdate()
     {
+        if (myTrail == null) return;
         t = Mathf.Clamp(Time.deltaTime, 0, 0.066f);
 
         if (t > 0)
@@ -41,24 +42,23 @@ public class TestMyTrail : MonoBehaviour
         }
     }
 
-     void Start () 
+     void Start ()
     {
-        // 默认没有拖尾效果
-        myTrail.SetTime(0.0f, 0.0f, 1.0f);
+        // Default state: no trail until the bird is released.
+        if (myTrail != null) myTrail.SetTime(0.0f, 0.0f, 1.0f);
     }
     
     //开始进行拖尾
     public void StartTrails()
     {
-        //设置拖尾时长
+        if (myTrail == null) return;
         myTrail.SetTime(2.0f, 0.0f, 1.0f);
-        
         myTrail.StartTrail(0.5f, 0.4f);
     }
 
     //清除拖尾
     public void ClearTrails()
     {
-        myTrail.ClearTrail();
+        if (myTrail != null) myTrail.ClearTrail();
     }
 }
