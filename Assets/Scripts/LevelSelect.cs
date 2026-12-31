@@ -30,6 +30,14 @@ public class LevelSelect : MonoBehaviour
 
         }
 
+        // سیستم پیشرفت نسخه دانشگاهی در کنار سازگاری با ذخیره‌های قدیمی.
+        int currentLevelNumber;
+        if (int.TryParse(gameObject.name, out currentLevelNumber) &&
+            UniversityLevelProgress.IsUnlocked(currentLevelNumber))
+        {
+            isSelect = true;
+        }
+
         if(isSelect){
             image.overrideSprite=levelBG;//更改关卡图片由锁住状态为可选状态
             transform.Find("num").gameObject.SetActive(true);
