@@ -38,7 +38,9 @@ public class MapSelect : MonoBehaviour
             //从第startNum关到endNum关，所获得的星星数之和，如果没有一颗星星，默认为0
                 counts+=PlayerPrefs.GetInt("level"+i.ToString(),0);
         }
-        starsText.text=counts.ToString()+"/9";
+        int mapLevelCount = Mathf.Max(0, endNum - startNum + 1);
+        int mapStarMaximum = mapLevelCount * 3;
+        starsText.text=counts.ToString()+"/"+mapStarMaximum.ToString();
 
       }
     }
