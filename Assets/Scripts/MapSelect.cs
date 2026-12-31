@@ -1,63 +1,51 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-//地图选择
+
+/// <summary>
+/// کنترل نقشه‌های صفحه انتخاب مرحله قدیمی؛ تعداد مراحل به هشت محدود است.
+/// </summary>
 public class MapSelect : MonoBehaviour
 {
-    public int starsNum=0;//解锁关卡所需星星数
-    private bool isSelect=false;//该大关是否可被选择
-    //[HideInInspector] 可设置公有属性在面板上不显示
+    public int starsNum = 0;
+    private bool isSelect = false;
+
     public GameObject locks;
     public GameObject stars;
     public GameObject panel;
     public GameObject map;
-
     public Text starsText;
-    public int startNum=1;//开始的关卡数
-    public int endNum=3;//最后的关卡数
+    public int startNum = 1;
+    public int endNum = 3;
 
+    private void Start()
+    {
+        int lastLevel = Mathf.Clamp(endNum, startNum, UniversityLevelProgress.LevelCount);
+        int earnedStars = 0;
 
+        for (int i = Mathf.Max(1, startNum); i <= lastLevel; i++)
+            earnedStars += Mathf.Max(UniversityLevelProgress.GetStars(i), PlayerPrefs.GetInt("level" + i, 0));
 
-    private void Start(){
-        //PlayerPrefs.DeleteAll();//移除所有的键值
+        int maximumStars = Mathf.Max(0, lastLevel - startNum + 1) * 3;
+        int totalStars = PlayerPrefs.GetInt("totalNum", 0);
 
-    //获得当前个关卡所获得的星星总数，设置默认值为0，
-      if(PlayerPrefs.GetInt("totalNum",0)>=starsNum){
-          isSelect=true;
-      }  
+        isSelect = totalStars >= starsNum ||
+                   UniversityLevelProgress.HighestUnlockedLevel >= Mathf.Max(1, startNum);
 
-      if(isSelect){
-          //锁隐藏，星星显示
-          locks.SetActive(false);
-          stars.SetActive(true);
-        
-        //显示已经获得的星星数和总星星数之和
-        int counts=0;
-        for(int i=startNum;i<=endNum;i++){
-            //从第startNum关到endNum关，所获得的星星数之和，如果没有一颗星星，默认为0
-                counts+=PlayerPrefs.GetInt("level"+i.ToString(),0);
-        }
-        int mapLevelCount = Mathf.Max(0, endNum - startNum + 1);
-        int mapStarMaximum = mapLevelCount * 3;
-        starsText.text=counts.ToString()+"/"+mapStarMaximum.ToString();
-
-      }
+        if (locks != null) locks.SetActive(!isSelect);
+        if (stars != null) stars.SetActive(isSelect);
+        if (starsText != null) starsText.text = earnedStars + "/" + maximumStars;
     }
 
-    public void Selected(){//地图被选择
-        if(isSelect){
-            panel.SetActive(true);
-            map.SetActive(false);
-
-        }
+    public void Selected()
+    {
+        if (!isSelect) return;
+        if (panel != null) panel.SetActive(true);
+        if (map != null) map.SetActive(false);
     }
 
-    public void panelSelect(){//在panel面板中选择返回
-        panel.SetActive(false);
-        map.SetActive(true);
+    public void panelSelect()
+    {
+        if (panel != null) panel.SetActive(false);
+        if (map != null) map.SetActive(true);
     }
-
-    
-
 }

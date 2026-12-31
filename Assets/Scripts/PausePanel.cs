@@ -1,51 +1,61 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
+/// <summary>
+/// کنترل سازگار پنل توقف قدیمی؛ کنترل جدید بازی در UniversityInGameUI قرار دارد.
+/// </summary>
 public class PausePanel : MonoBehaviour
 {
     private Animator anim;
     public GameObject button;
-    private void Awake() {
-        // anim=GetComponent<Animator>();
-        anim=GetComponent<Animator>();
+
+    private void Awake()
+    {
+        anim = GetComponent<Animator>();
     }
 
-    public void Retry(){
-        Time.timeScale=1;
-        UnityEngine.SceneManagement.SceneManager.LoadScene(2);
-
-    }
-    //点击了暂停按钮
-    public void Pause(){
-        
-       button.SetActive(false);
-       anim.SetBool("isPause",true);
-       
-    }   
-   
-    // 点击了继续按钮
-    public void Resume(){
-        Time.timeScale=1;
-        anim.SetBool("isPause",false);
-  
-
-    }
-     public void Home(){
-        
-        Time.timeScale=1;
-        UnityEngine.SceneManagement.SceneManager.LoadScene(1);
-    }
-    // Pause动画播放完调用
-    public void PauseAnimEnd(){
-
-        Time.timeScale=0;
-
-    }
-    // Resume动画播放完后调用
-    public void ResumeAnimEnd(){
-       button.SetActive(true);
-
+    public void Retry()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Game");
     }
 
+    public void Pause()
+    {
+        if (button != null) button.SetActive(false);
+        if (anim != null)
+            anim.SetBool("isPause", true);
+        else
+            Time.timeScale = 0f;
+    }
+
+    public void Resume()
+    {
+        Time.timeScale = 1f;
+        if (anim != null)
+            anim.SetBool("isPause", false);
+        else if (button != null)
+            button.SetActive(true);
+    }
+
+    public void Home()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainMenu");
+    }
+
+    public void PauseAnimEnd()
+    {
+        Time.timeScale = 0f;
+    }
+
+    public void ResumeAnimEnd()
+    {
+        if (button != null) button.SetActive(true);
+    }
+
+    private void OnDisable()
+    {
+        Time.timeScale = 1f;
+    }
 }

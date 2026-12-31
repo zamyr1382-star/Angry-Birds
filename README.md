@@ -1,33 +1,20 @@
-# پرندگان خشمگین – نسخه دانشگاهی دانشگاه علم و فرهنگ
+# USC Angry Birds — University Edition
 
-این مخزن، نسخه کاری پروژه Unity برای بازطراحی و بومی‌سازی دانشگاهی است.
+A university-oriented, Persian-language redesign of the original Unity Angry Birds project.
 
-## مخزن و شاخه
-- مخزن: `zamyr1382-star/Angry-Birds`
-- شاخه توسعه: `university-persian-build`
-- موتور پروژه پایه: Unity (نسخه دقیق را از `ProjectSettings/ProjectVersion.txt` بررسی کنید)
-- هدف محصول: بازی دوبعدی هشت‌مرحله‌ای با رابط فارسی و هویت بصری دانشگاه علم و فرهنگ
+## What is included
 
-## وضعیت انتقال سورس
-سورس عمومی پروژه پایه از مخزن زیر به این شاخه منتقل شده است:
-https://github.com/lonely-clownn/Unity_AngryBirds
+- Eight redesigned stages with distinct wood/stone layouts and repositioned pigs.
+- The original bird prefabs, sling interaction, SpringJoint2D behaviour, collision system and score effects are retained.
+- A Persian main menu and an eight-card stage-selection scene.
+- A Persian in-game HUD, pause panel, win/loss panels, replay and stage progression.
+- Persistent star scores and automatic unlocking of the next stage.
+- Build scenes: `MainMenu`, `UniversityLevelSelect`, and `Game`.
 
-در مقایسه درخت فایل‌ها، تمام فایل‌های پروژه پایه در نسخه مقصد حاضرند؛ فایل‌های افزوده‌شده دانشگاهی در مسیرهای جداگانه نگهداری می‌شوند. مخزن اصلی تغییر داده نشده است.
+## Open in Unity
 
-## اجزای نسخه دانشگاهی
-- `Assets/Scripts/University/`: اسکریپت‌های کمکی فارسی‌سازی و پیشرفت مراحل
-- `Documentation/`: برنامه بازطراحی، معیارهای آزمون و انتساب منبع
-- `Assets/`, `Packages/`, `ProjectSettings/`: فایل‌های پروژه Unity
+The upstream project was authored with Unity 2018.4.13c1. Open the project with Unity 2022 using the normal project-upgrade flow, allow the asset import to finish, then open `Assets/Scenes/MainMenu.unity` and press Play. The project has not been executed in the Unity Editor as part of this repository update, so check the Console after Unity completes its first import.
 
-## برنامه سفارشی‌سازی
-1. بررسی صحنه‌ها، Prefabها، اسکریپت‌ها و نسخه Unity
-2. بازطراحی صفحه شروع و Loading با هویت بصری دانشگاه
-3. فارسی‌سازی منوی اصلی، انتخاب مرحله، رابط بازی، برد و باخت
-4. بازطراحی یکپارچه هشت مرحله با سختی افزایشی و حفظ عملکرد تیرکمان
-5. آزمون صحنه‌ها، فیزیک، ذخیره پیشرفت و خروجی نهایی در Unity
+## Credits and licensing
 
-## وضعیت آزمون
-وجود فایل‌ها در GitHub به معنی اجرای موفق بازی نیست. اجرای Unity Editor، آزمون فیزیک و ساخت خروجی ویندوز باید جداگانه انجام و نتیجه ثبت شود. تا پیش از این آزمون‌ها، این شاخه نسخه در حال توسعه محسوب می‌شود.
-
-## انتساب و مجوز
-پروژه پایه و دارایی‌های منتقل‌شده متعلق به منبع اصلی هستند. پیش از انتشار عمومی یا تحویل نهایی، مجوز و اعلان‌های مخزن اصلی باید رعایت شوند و در گزارش دانشگاهی به منبع اشاره شود.
+This project retains and adapts third-party source code and assets from [lonely-clownn/Unity_AngryBirds](https://github.com/lonely-clownn/Unity_AngryBirds). See [Documentation/UPSTREAM-ATTRIBUTION.md](Documentation/UPSTREAM-ATTRIBUTION.md) and the upstream repository's licence for attribution and reuse terms. The university UI and level-layout changes are added on top of that base; this is not a claim that every original asset or source file was created from scratch.
