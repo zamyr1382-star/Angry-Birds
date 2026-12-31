@@ -1,21 +1,20 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-//异步加载游戏场景，防止卡顿
+
+/// <summary>
+/// صحنه بارگذاری قدیمی را به منوی اصلی جدید هدایت می‌کند.
+/// </summary>
 public class LoadLevelAsync : MonoBehaviour
 {
-    /// <summary>
-    /// Start is called on the frame when a script is enabled just before
-    /// any of the Update methods is called the first time.
-    /// </summary>
-    void Start()
+    [SerializeField] private float delay = 1.2f;
+
+    private void Start()
     {
-        Screen.SetResolution(800,460,false);//设置分辨率
-       Invoke("Load",2);
+        Invoke("LoadMainMenu", Mathf.Max(0f, delay));
     }
 
-    void Load(){
-        SceneManager.LoadSceneAsync(1);
+    private void LoadMainMenu()
+    {
+        SceneManager.LoadSceneAsync("MainMenu");
     }
 }
