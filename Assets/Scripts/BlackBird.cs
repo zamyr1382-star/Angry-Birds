@@ -1,63 +1,60 @@
-﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class BlackBird : Bird
 {
-    public List<Pig> blocks=new List<Pig>();
+    public List<Pig> blocks = new List<Pig>();
 
-    /// <summary>
-    /// Sent when another object enters a trigger collider attached to this
-    /// object (2D physics only).
-    /// </summary>
-    /// <param name="collision">The other Collider2D involved in this collision.</param>
-   private void OnTriggerEnter2D(Collider2D collision)
+    private void OnTriggerEnter2D(Collider2D collision)
     {
-        if(collision.gameObject.tag=="Enemy"){
-            blocks.Add(collision.gameObject.GetComponent<Pig>());
-
+        if (collision != null && collision.CompareTag("Enemy"))
+        {
+            Pig pig = collision.GetComponent<Pig>();
+            if (pig != null && blocks != null && !blocks.Contains(pig))
+                blocks.Add(pig);
         }
     }
 
-    /// <summary>
-    /// Sent when another object leaves a trigger collider attached to
-    /// this object (2D physics only).
-    /// </summary>
-    /// <param name="collider">The other Collider2D involved in this collision.</param>
     private void OnTriggerExit2D(Collider2D collision)
     {
-        if(collision.gameObject.tag=="Enemy"){
-            blocks.Remove(collision.gameObject.GetComponent<Pig>());
+        if (collision != null && collision.CompareTag("Enemy") && blocks != null)
+        {
+            Pig pig = collision.GetComponent<Pig>();
+            if (pig != null) blocks.Remove(pig);
         }
-        
     }
 
-    public override void ShowSkill(){//鼠标左键点击触发，清除碰撞检测范围内的物体
-
+    public override void ShowSkill()
+    {
         base.ShowSkill();
-        if(blocks.Count>0&&blocks!=null){
-            for(int i=0;i<blocks.Count;i++){
-                blocks[i].Dead();
-            }
+
+        if (blocks != null)
+        {
+            for (int i = blocks.Count - 1; i >= 0; i--)
+                if (blocks[i] != null) blocks[i].Dead();
         }
+
         Onclear();
     }
 
-    void Onclear(){//处理爆炸小鸟爆炸后的效果
-        rg.velocity=Vector3.zero;
-        Instantiate(boom,transform.position,Quaternion.identity);
-        render.enabled=false;
-        GetComponent<CircleCollider2D>().enabled=false;
-        myTrail.ClearTrails();
+    private void Onclear()
+    {
+        if (rg != null) rg.velocity = Vector2.zero;
+        if (boom != null) Instantiate(boom, transform.position, Quaternion.identity);
+        if (render != null) render.enabled = false;
 
+        CircleCollider2D circle = GetComponent<CircleCollider2D>();
+        if (circle != null) circle.enabled = false;
+        if (myTrail != null) myTrail.ClearTrails();
     }
 
-    protected override void Next(){//重写next方法，不需爆炸效果 Instantiate(boom,transform.position,Quaternion.identity);
+    protected override void Next()
+    {
+        GameManager manager = GameManager._instance;
+        if (manager != null && manager.birds != null)
+            manager.birds.Remove(this);
 
-        GameManager._instance.birds.Remove(this);
-        Destroy(gameObject);  
-        GameManager._instance.NextBird();
-
+        Destroy(gameObject);
+        if (manager != null) manager.NextBird();
     }
-
 }

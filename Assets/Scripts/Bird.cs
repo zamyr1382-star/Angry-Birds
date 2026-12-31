@@ -76,12 +76,16 @@ public class Bird : MonoBehaviour
     // 鼠标一直按着，进行位置的跟随；鼠标屏幕坐标转为小鸟的世界坐标
     private void Update() {
         //判断是否点击了UI界面
-        if(EventSystem.current.IsPointerOverGameObject())
-        return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
+
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null)
+            return;
 
         if(isClick){
-            transform.position=Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            transform.position+=new Vector3(0,0,-Camera.main.transform.position.z);
+            transform.position=mainCamera.ScreenToWorldPoint(Input.mousePosition);
+            transform.position+=new Vector3(0,0,-mainCamera.transform.position.z);
         
             if(Vector3.Distance(transform.position,rightPos.position)>maxDis){//拖拽小鸟最大距离限制
                 Vector3 pos=(transform.position-rightPos.position).normalized;//单位化向量
@@ -96,7 +100,7 @@ public class Bird : MonoBehaviour
 
         // 主相机跟随
         float posX=transform.position.x;//小鸟位置
-        Camera.main.transform.position=Vector3.Lerp(Camera.main.transform.position,
+        mainCamera.transform.position=Vector3.Lerp(mainCamera.transform.position,
         new Vector3(Mathf.Clamp(posX,-4,15),Camera.main.transform.position.y,Camera.main.transform.position.z),
         smooth*Time.deltaTime);
 
@@ -112,8 +116,8 @@ public class Bird : MonoBehaviour
         isFly=true;
         isRelease=true;
         AudioPlay(fly);
-        myTrail.StartTrails();//飞行时有小尾巴
-        sp.enabled=false;
+        if (myTrail != null) myTrail.StartTrails();//飞行时有小尾巴
+        if (sp != null) sp.enabled = false;
         Invoke("Next",5);
     }
 
@@ -128,21 +132,27 @@ public class Bird : MonoBehaviour
     }
 
    protected virtual void Next(){//下一只小鸟飞出,从集合中移除当前小鸟并销毁该小鸟对象
-        GameManager._instance.birds.Remove(this);
-        Destroy(gameObject);
-        Instantiate(boom,transform.position,Quaternion.identity);
-        GameManager._instance.NextBird();
+        Vector3 deathPosition = transform.position;
+        GameManager manager = GameManager._instance;
+        if (manager != null && manager.birds != null)
+            manager.birds.Remove(this);
 
+        Destroy(gameObject);
+        if (boom != null)
+            Instantiate(boom, deathPosition, Quaternion.identity);
+        if (manager != null)
+            manager.NextBird();
     }
 
     private void OnCollisionEnter2D(Collision2D collision) {
         isFly=false;
-        myTrail.ClearTrails();//小鸟碰撞到物体时取消小尾巴
+        if (myTrail != null) myTrail.ClearTrails();//小鸟碰撞到物体时取消小尾巴
         
     }
 
     public void AudioPlay(AudioClip clip){
-        AudioSource.PlayClipAtPoint(clip,transform.position);
+        if (clip != null)
+            AudioSource.PlayClipAtPoint(clip, transform.position);
     }
 
     /*
@@ -156,7 +166,8 @@ public class Bird : MonoBehaviour
     }
 
     public void Hurt(){
-        render.sprite=hurt;
+        if (render != null && hurt != null)
+            render.sprite = hurt;
     }
 
 }

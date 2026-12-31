@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -85,6 +86,7 @@ public static class UniversityPersianText
         char[] chars = text.ToCharArray();
         char[] shaped = new char[chars.Length];
 
+        // Shape Arabic/Persian letters in their logical order first.
         for (int i = 0; i < chars.Length; i++)
         {
             Forms current;
@@ -112,8 +114,82 @@ public static class UniversityPersianText
             else shaped[i] = current.Isolated;
         }
 
-        Array.Reverse(shaped);
-        return new string(shaped);
+        // Reverse RTL runs but keep Latin words and every digit sequence in its
+        // original order. Reversing the whole line would turn e.g. 12 into 21.
+        List<VisualRun> runs = new List<VisualRun>();
+        StringBuilder runText = new StringBuilder();
+        bool runIsLtr = false;
+        bool directionKnown = false;
+
+        for (int i = 0; i < shaped.Length; i++)
+        {
+            int direction = GetDirection(chars[i]);
+            if (direction != 0)
+            {
+                bool nextIsLtr = direction > 0;
+                if (!directionKnown)
+                {
+                    runIsLtr = nextIsLtr;
+                    directionKnown = true;
+                }
+                else if (nextIsLtr != runIsLtr)
+                {
+                    runs.Add(new VisualRun(runText.ToString(), runIsLtr));
+                    runText.Length = 0;
+                    runIsLtr = nextIsLtr;
+                }
+            }
+
+            // Neutral characters (spaces and punctuation) stay with the run
+            // immediately before them instead of reversing every English word.
+            runText.Append(shaped[i]);
+        }
+
+        if (runText.Length > 0)
+            runs.Add(new VisualRun(runText.ToString(), runIsLtr));
+
+        StringBuilder visualText = new StringBuilder();
+        for (int i = runs.Count - 1; i >= 0; i--)
+        {
+            string value = runs[i].Text;
+            if (runs[i].IsLeftToRight)
+            {
+                visualText.Append(value);
+            }
+            else
+            {
+                for (int j = value.Length - 1; j >= 0; j--)
+                    visualText.Append(value[j]);
+            }
+        }
+
+        return visualText.ToString();
+    }
+
+    private struct VisualRun
+    {
+        public string Text;
+        public bool IsLeftToRight;
+
+        public VisualRun(string text, bool isLeftToRight)
+        {
+            Text = text;
+            IsLeftToRight = isLeftToRight;
+        }
+    }
+
+    private static int GetDirection(char value)
+    {
+        // Unicode digits (including Arabic-Indic/Persian digits) remain LTR.
+        if (char.IsDigit(value)) return 1;
+        if (!char.IsLetter(value)) return 0;
+
+        bool isArabicOrHebrew =
+            (value >= '\u0590' && value <= '\u08FF') ||
+            (value >= '\uFB1D' && value <= '\uFDFF') ||
+            (value >= '\uFE70' && value <= '\uFEFF');
+
+        return isArabicOrHebrew ? -1 : 1;
     }
 }
 
