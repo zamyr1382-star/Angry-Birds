@@ -1,0 +1,70 @@
+name: Import upstream Unity project
+
+on:
+  push:
+    branches:
+      - university-persian-build
+    paths:
+      - .github/workflows/import-upstream.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout university branch
+        uses: actions/checkout@v4
+        with:
+          ref: university-persian-build
+          fetch-depth: 0
+
+      - name: Preserve university additions
+        run: |
+          mkdir -p /tmp/university-additions
+          if [ -d Assets/Scripts/University ]; then cp -a Assets/Scripts/University /tmp/university-additions/; fi
+          if [ -d Documentation ]; then cp -a Documentation /tmp/university-additions/; fi
+          if [ -f README.md ]; then cp README.md /tmp/university-additions/README.md; fi
+
+      - name: Clone the public upstream project
+        run: |
+          git clone --depth 1 --branch master https://github.com/lonely-clownn/Unity_AngryBirds.git /tmp/upstream
+
+      - name: Import Unity project files
+        run: |
+          rsync -a --delete --exclude='.git' --exclude='.github' /tmp/upstream/ ./
+          mkdir -p Assets/Scripts Documentation
+          if [ -d /tmp/university-additions/University ]; then
+            cp -a /tmp/university-additions/University Assets/Scripts/
+          fi
+          if [ -d /tmp/university-additions/Documentation ]; then
+            cp -a /tmp/university-additions/Documentation ./ 
+          fi
+          if [ -f /tmp/university-additions/README.md ]; then
+            cp /tmp/university-additions/README.md README.md
+          fi
+          cat > Documentation/UPSTREAM-ATTRIBUTION.md <<'EOF'
+          # Upstream project attribution
+
+          This university adaptation imports the public Unity project:
+          https://github.com/lonely-clownn/Unity_AngryBirds
+
+          Original author: lonely-clownn.
+          The upstream source and its assets remain attributable to their original author.
+          Review and retain any upstream license and notices before redistribution.
+          This repository adds university-specific documentation, scripts, localization and level redesign work.
+          EOF
+
+      - name: Commit imported project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No imported changes."
+            exit 0
+          fi
+          git commit -m "Import upstream Unity project into university branch"
+          git push origin HEAD:university-persian-build
