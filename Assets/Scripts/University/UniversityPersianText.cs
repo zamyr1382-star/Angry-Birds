@@ -118,17 +118,30 @@ public static class UniversityPersianText
         // original order. Reversing the whole line would turn e.g. 12 into 21.
         List<VisualRun> runs = new List<VisualRun>();
         StringBuilder runText = new StringBuilder();
-        bool runIsLtr = IsLeftToRight(chars[0]);
+        bool runIsLtr = false;
+        bool directionKnown = false;
 
         for (int i = 0; i < shaped.Length; i++)
         {
-            bool isLtr = IsLeftToRight(chars[i]);
-            if (i > 0 && isLtr != runIsLtr)
+            int direction = GetDirection(chars[i]);
+            if (direction != 0)
             {
-                runs.Add(new VisualRun(runText.ToString(), runIsLtr));
-                runText.Length = 0;
-                runIsLtr = isLtr;
+                bool nextIsLtr = direction > 0;
+                if (!directionKnown)
+                {
+                    runIsLtr = nextIsLtr;
+                    directionKnown = true;
+                }
+                else if (nextIsLtr != runIsLtr)
+                {
+                    runs.Add(new VisualRun(runText.ToString(), runIsLtr));
+                    runText.Length = 0;
+                    runIsLtr = nextIsLtr;
+                }
             }
+
+            // Neutral characters (spaces and punctuation) stay with the run
+            // immediately before them instead of reversing every English word.
             runText.Append(shaped[i]);
         }
 
@@ -165,15 +178,18 @@ public static class UniversityPersianText
         }
     }
 
-    private static bool IsLeftToRight(char value)
+    private static int GetDirection(char value)
     {
-        // Unicode digits (including Arabic-Indic/Persian digits) must not reverse.
-        if (char.IsDigit(value)) return true;
-        if (!char.IsLetter(value)) return false;
+        // Unicode digits (including Arabic-Indic/Persian digits) remain LTR.
+        if (char.IsDigit(value)) return 1;
+        if (!char.IsLetter(value)) return 0;
 
-        return !((value >= '\u0590' && value <= '\u08FF') ||
-                 (value >= '\uFB1D' && value <= '\uFDFF') ||
-                 (value >= '\uFE70' && value <= '\uFEFF'));
+        bool isArabicOrHebrew =
+            (value >= '\u0590' && value <= '\u08FF') ||
+            (value >= '\uFB1D' && value <= '\uFDFF') ||
+            (value >= '\uFE70' && value <= '\uFEFF');
+
+        return isArabicOrHebrew ? -1 : 1;
     }
 }
 
