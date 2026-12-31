@@ -10809,7 +10809,7 @@ PrefabInstance:
     - target: {fileID: 2016084205945172228, guid: b1c096c81660d3347b76925b996e1962,
         type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2016084205945172227, guid: b1c096c81660d3347b76925b996e1962,
         type: 3}
@@ -10917,7 +10917,7 @@ PrefabInstance:
     - target: {fileID: 2016084205945172228, guid: b1c096c81660d3347b76925b996e1962,
         type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2016084205945172227, guid: b1c096c81660d3347b76925b996e1962,
         type: 3}
