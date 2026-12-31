@@ -17,7 +17,7 @@ public class GameManager : MonoBehaviour
 
     private int starsNum=0;//星星数量
 
-    public int totalNum=9;//关卡数
+    public int totalNum=8;// تعداد مراحل نسخه دانشگاهی
     
     private void Awake() {
         _instance=this;
@@ -118,6 +118,17 @@ public void ShowStars(){
             sum+=PlayerPrefs.GetInt("level"+i.ToString());
         }
         PlayerPrefs.SetInt("totalNum",sum);
+
+        // همگام‌سازی با سیستم پیشرفت نسخه دانشگاهی؛ کلیدهای قدیمی حفظ می‌شوند.
+        string currentLevelKey = PlayerPrefs.GetString("nowLevel", "");
+        if (currentLevelKey.StartsWith("level"))
+        {
+            int completedLevel;
+            if (int.TryParse(currentLevelKey.Substring(5), out completedLevel))
+            {
+                UniversityLevelProgress.CompleteLevel(completedLevel, starsNum);
+            }
+        }
     }
 
 }
